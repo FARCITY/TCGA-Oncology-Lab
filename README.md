@@ -4,6 +4,20 @@
 
 Explore stage and age distributions from GDC public case metadata.
 
+## v0.3 · 相关癌种公开队列
+
+按疾病背景探索公开队列，检查字段能否支持你的研究问题。 GDC 样例与论文患者没有个体对应关系。TCGA-DLBC 仅展示年龄，不使用实体瘤的 AJCC 病理分期。
+
+打开 index.html，在顶部选择主题，点击「载入公开队列」即可离线体验。使用「更新该队列」访问公开服务。离线样例采集于 2026-12-23。
+
+| GDC 项目 | 记录数 | 可用字段与限制 |
+| --- | ---: | --- |
+| [TCGA-DLBC](https://portal.gdc.cancer.gov/projects/TCGA-DLBC) | 58 | 48 条年龄有效。不能代表全部非霍奇金淋巴瘤或经典霍奇金淋巴瘤。 |
+| [TCGA-CHOL](https://portal.gdc.cancer.gov/projects/TCGA-CHOL) | 51 | 胆管癌项目，不能覆盖所有胆道肿瘤。 |
+| [TCGA-PAAD](https://portal.gdc.cancer.gov/projects/TCGA-PAAD) | 185 | 不限定为转移性或接受免疫治疗的患者。 |
+
+相关研究背景可见[淋巴瘤随访](https://pubmed.ncbi.nlm.nih.gov/41804087/)、[胆道肿瘤队列](https://pubmed.ncbi.nlm.nih.gov/40679256/)及[胰腺癌研究](https://pubmed.ncbi.nlm.nih.gov/32527643/)。示例只含年龄、项目与适用的分期字段，不能验证疗效或预测治疗抵抗。
+
 **v0.2**　新增 TCGA-BRCA 离线样例，支持两个队列的分期构成、年龄分层和缺失情况对照。 [查看更新记录](CHANGELOG.md)
 
 Compare two public cohorts by stage, age and missingness. Export counts and percentage-point differences.
