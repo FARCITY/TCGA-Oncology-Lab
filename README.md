@@ -4,6 +4,10 @@
 
 Explore stage and age distributions from GDC public case metadata.
 
+**v0.2**　新增 TCGA-BRCA 离线样例，支持两个队列的分期构成、年龄分层和缺失情况对照。 [查看更新记录](CHANGELOG.md)
+
+Compare two public cohorts by stage, age and missingness. Export counts and percentage-point differences.
+
 ![界面预览](preview.png)
 
 ## 开始使用
@@ -11,6 +15,19 @@ Explore stage and age distributions from GDC public case metadata.
 1. 下载本目录，保留文件相对位置，双击 index.html。
 2. 使用内置样例或按 example.csv 表头导入 UTF-8 CSV。调整筛选后点击「应用」。
 3. 导出结果并检查。请勿提交敏感信息或原始研究文件。
+
+## v0.2 操作示例
+
+1. 打开内置 TCGA-LUAD 样例，点击「固定当前队列为 A」。选择「载入 BRCA 样例」作为 B。固定数据仅保留在当前页面。
+2. 查看分期构成与年龄缺失，调整年龄分界。点击「导出对照 CSV」可保存两组计数、分母、年龄分组和百分点差。普通导出仅包含当前队列。
+3. 用同一个队列对照自身，所有主期的占比差应为 0。
+
+| 内置队列 | 总记录 | 年龄有效 | 年龄缺失 | 分期未分类 |
+| --- | ---: | ---: | ---: | ---: |
+| TCGA-LUAD | 585 | 503 | 82 | 77 |
+| TCGA-BRCA | 1,098 | 1,097 | 1 | 41 |
+
+两个样例均从 GDC cases 提取，仅保留项目名、分期主期和索引年龄。每个主期分母是相应项目的全部病例，包含未分类。百分点差按 100 ×（B 组比例 − A 组比例）计算后再舍入。跨癌种的分期定义和队列组成可能不同，本工具不推断病情严重性或治疗效果。
 
 ## 数据与方法
 
