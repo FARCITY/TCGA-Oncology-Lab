@@ -77,7 +77,7 @@ async function getJSON(base,params){
   check(res.ok,'数据源返回 HTTP '+res.status);
   return res.json();
 }
-let data=[],result=[],origin='';
+let data=[],result=[],origin='',requestId=0;
 function refresh(){
   try{
     const view=render(data);
@@ -88,10 +88,13 @@ function refresh(){
 }
 function loadData(rows,label){
   check(rows.length,'检索结果为空，保留上次数据');
+  // Validate before replacing a usable view, including app-specific fields.
+  render(rows);
+  requestId++;
   data=rows;origin=label;refresh();
 }
 async function run(action){
-  try{await action();}catch(e){setStatus(e.message+'。请检查输入或使用内置样例。',true);}
+  try{await action();}catch(e){setStatus(e.message+'。'+(result.length?'当前仍显示 '+origin+' 的结果。':'请检查输入或恢复样例。'),true);}
 }
 function init(){
   $('sample').onclick=()=>loadData(parse(SAMPLE),SOURCE);
@@ -100,16 +103,18 @@ function init(){
   $('file').onchange=e=>run(async()=>{
     const f=e.target.files[0];if(!f)return;e.target.value='';
     check(f.size<=5000000,'文件不能超过 5 MB');
-    loadData(parse(await f.text()),'本地 CSV · '+f.name);
+    const id=++requestId, text=await f.text();
+    if(id===requestId)loadData(parse(text),'本地 CSV · '+f.name);
   });
   $('filters').onchange=refresh;
   if($('fetch')) $('fetch').onclick=()=>run(async()=>{
     $('fetch').disabled=true;setStatus('正在读取公开数据…');
-    try{const [rows,label]=await online();loadData(rows,label);}
+    const id=++requestId;
+    try{const [rows,label]=await online();if(id===requestId)loadData(rows,label);}
+    catch(e){if(id===requestId)throw e;}
     finally{$('fetch').disabled=false;}
   });
   if(typeof setup==='function')setup();
   $('sample').click();
 }
 if(typeof document!=='undefined')init();
-
