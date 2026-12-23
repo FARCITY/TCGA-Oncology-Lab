@@ -38,6 +38,7 @@ function pairs(a,b,cut){
   });
 }
 function setup(){
+  mountTopics();
   $('view').onclick=e=>run(()=>{
     if(e.target.id==='pin'){prior=data.slice();refresh();}
     if(e.target.id==='brca')loadData(parse(BRCA),'NCI GDC · TCGA-BRCA · 离线样例 · 2026-12-23');
@@ -50,7 +51,7 @@ function setup(){
 }
 function compare(b,cut){
   let body='<div class="row"><button id="pin">固定当前队列为 A</button><button id="brca">载入 BRCA 样例</button>';
-  if(!prior)return panel('双队列对照',body+'</div><p class="sub">先固定当前 LUAD，再载入 BRCA 样例，或检索另一个项目。固定的队列只保留在当前页面。</p>');
+  if(!prior)return panel('双队列对照',body+'</div><p class="sub">固定当前队列，再载入另一个项目。固定的队列只保留在当前页面。</p>');
   const a=summarize(prior,cut),d=pairs(a,b,cut);
   body+='<button id="clearBase">取消对照</button><button id="diff">导出对照 CSV</button></div>'+
     '<p class="sub">A · '+esc(a.name)+'　/　B · '+esc(b.name)+'</p>'+
@@ -61,10 +62,45 @@ function compare(b,cut){
 }
 function render(rows){
   const cut=+$('age').value,b=summarize(rows,cut),all=b.all,g=b.g.filter(r=>r.n);
+  if(b.name==='TCGA-DLBC')return lymphoma(b,cut);
   return {rows:g.map(v=>({project:b.name,age_cutoff:cut,...v})),html:
     cards([['当前记录',all.n],['索引年龄中位数',all.median],['年龄缺失',all.unknown+' / '+all.n]])+
-    compare(b,cut)+
+    contextNote(b.name)+compare(b,cut)+
     '<div class="pair">'+panel('病理分期 · 例',bars(g.map(v=>[v.stage,v.n])))+
     panel('索引年龄分布 · 例',bars([['< '+cut+' 岁',all.younger],['≥ '+cut+' 岁',all.older],['缺失',all.unknown]])+'<p class="sub">按病例统计。分期按主期合并，同一病例多个有效主期不一致时归为未分类。</p>')+'</div>'+
     panel(b.name+' · 分期与年龄交叉表',table(['主期','病例数','年龄中位数','< '+cut+' 岁','≥ '+cut+' 岁','年龄缺失'],[...g,all].map(r=>Object.values(r))))};
+}
+
+function topicCohort(k){return parse(TOPICS.sample[TOPICS.groups[k]]);}
+function contextNote(name){
+  const map={
+    'TCGA-DLBC':['41804087','弥漫大 B 细胞淋巴瘤仅覆盖非霍奇金淋巴瘤的一部分。本项目不代表经典霍奇金淋巴瘤。'],
+    'TCGA-CHOL':['40679256','胆管癌项目不覆盖所有胆道肿瘤。样例没有治疗和血钠字段，无法复现原文的关联分析。'],
+    'TCGA-PAAD':['32527643','胰腺腺癌项目未限定为转移性、接受特定治疗或满足研究入组条件的人群。']
+  };
+  const item=map[name];
+  return item?'<div class="study">'+item[1]+' <a href="https://pubmed.ncbi.nlm.nih.gov/'+item[0]+'/" target="_blank" rel="noopener">相关研究 ↗</a>　<a href="https://portal.gdc.cancer.gov/projects/'+name+'" target="_blank" rel="noopener">GDC 项目 ↗</a></div>':'';
+}
+function lymphoma(b,cut){
+  const v=b.all;
+  return {rows:[{project:b.name,n:v.n,age_cutoff:cut,age_median:v.median,below:v.younger,at_or_above:v.older,age_missing:v.unknown}],
+    html:cards([['项目记录',v.n],['年龄有效',v.n-v.unknown],['年龄缺失',v.unknown]])+
+    panel('TCGA-DLBC · 年龄分布',contextNote(b.name)+bars([['< '+cut+' 岁',v.younger],['≥ '+cut+' 岁',v.older],['缺失',v.unknown]])+
+    '<p>年龄中位数　'+esc(v.median)+'</p><small>此视图不使用 AJCC 实体瘤分期，也不参与分期对照。年龄中位数排除缺失值。</small>')};
+}
+function mountTopics(){
+  function describe(){
+    const k=Number($('topic').value);
+    $('topicInfo').textContent=TOPICS.groups[k]+' · 离线样例 '+topicCohort(k).length+' 条。仅作疾病背景参照，与论文患者无个体对应关系。';
+  }
+  describe();$('topic').onchange=describe;
+  $('topicLoad').onclick=()=>run(()=>{
+    const k=Number($('topic').value),name=TOPICS.groups[k];
+    $('project').value=name;
+    loadData(topicCohort(k),'GDC · '+name+' · 离线样例 · 2026-12-23');
+  });
+  $('topicFetch').onclick=()=>{
+    $('project').value=TOPICS.groups[Number($('topic').value)];
+    $('fetch').click();
+  };
 }

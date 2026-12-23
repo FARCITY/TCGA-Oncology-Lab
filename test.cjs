@@ -34,4 +34,8 @@ assert.equal(diffs.reduce((n,r)=>n+r.nA,0),585);
 assert.ok(ctx.pairs(a,a,65).every(r=>r.difference_pp===0));
 assert.ok(Math.abs(diffs.reduce((n,r)=>n+r.difference_pp,0))<0.04);
 assert.throws(()=>ctx.summarize([rows[0],other[0]],65));
+assert.equal(ctx.topicCohort(0).length,58);assert.equal(ctx.topicCohort(1).length,51);assert.equal(ctx.topicCohort(2).length,185);
+const dlbc=ctx.render(ctx.topicCohort(0));assert.ok(!dlbc.html.includes('分期与年龄交叉表'));
+assert.equal(dlbc.rows[0].age_missing,10);assert.equal(dlbc.rows[0].n,58);
+assert.ok(ctx.render(ctx.topicCohort(1)).html.includes('胆管癌'));
 console.log("PASS TCGA-Oncology-Lab");
