@@ -1,0 +1,22 @@
+const assert=require('node:assert/strict'),fs=require('node:fs'),vm=require('node:vm');
+const ctx=vm.createContext({});
+for(const f of ['example.js','app.js','core.js'])vm.runInContext(fs.readFileSync(__dirname+'/'+f,'utf8'),ctx);
+const rows=ctx.parse(fs.readFileSync(__dirname+'/example.csv','utf8'));
+assert.equal(ctx.csv(rows),vm.runInContext('SAMPLE',ctx));
+assert.equal(ctx.parse('a,b\n1,"x,y"')[0].b,'x,y');
+assert.throws(()=>ctx.parse('a,a\n1,2'));
+assert.throws(()=>ctx.parse('a,b\n1'));
+assert.ok(ctx.csv([{a:'=cmd'}]).includes("'=cmd"));
+const fields={area:0,cut:24,idcol:'',find:'',only:'',recruit:'',age:65,limits:'东院:4, 西院:4, 南院:3'};
+ctx.document={getElementById:k=>({value:fields[k],checked:false})};
+const view=ctx.render(rows);
+assert.ok(view.rows.length>0);
+assert.ok(!view.html.includes('NaN'));
+
+assert.equal(rows.length,585);
+assert.equal(view.rows.reduce((n,r)=>n+r.n,0),585);
+assert.equal(view.rows.reduce((n,r)=>n+r.unknown,0),82);
+assert.equal(ctx.stage('Stage IIIB'),'III');
+assert.equal(ctx.stage('Stage IV'),'IV');
+assert.equal(ctx.stage('unknown'),'未分类');
+console.log("PASS TCGA-Oncology-Lab");

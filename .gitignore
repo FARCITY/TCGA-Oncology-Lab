@@ -1,0 +1,10 @@
+*
+!.gitignore
+!README.md
+!index.html
+!core.js
+!app.js
+!example.js
+!example.csv
+!test.cjs
+!preview.png
