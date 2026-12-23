@@ -24,4 +24,14 @@ assert.throws(()=>ctx.parse('a,b\n"open,2'));
 assert.throws(()=>ctx.loadData([],'empty'));
 assert.throws(()=>ctx.loadData([{}],'bad'));
 assert.equal(vm.runInContext('data.length',ctx),0);
+// v0.2
+const other=ctx.parse(vm.runInContext('BRCA',ctx));assert.equal(other.length,1098);
+const a=ctx.summarize(rows,65),b=ctx.summarize(other,65);
+assert.equal(b.all.older+b.all.younger+b.all.unknown,1098);
+const diffs=ctx.pairs(a,b,65);
+assert.equal(diffs.reduce((n,r)=>n+r.nB,0),1098);
+assert.equal(diffs.reduce((n,r)=>n+r.nA,0),585);
+assert.ok(ctx.pairs(a,a,65).every(r=>r.difference_pp===0));
+assert.ok(Math.abs(diffs.reduce((n,r)=>n+r.difference_pp,0))<0.04);
+assert.throws(()=>ctx.summarize([rows[0],other[0]],65));
 console.log("PASS TCGA-Oncology-Lab");
